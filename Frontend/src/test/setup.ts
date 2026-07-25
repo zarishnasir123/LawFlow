@@ -37,6 +37,7 @@ window.alert = vi.fn();
 
 Element.prototype.scrollIntoView =
   vi.fn() as unknown as typeof Element.prototype.scrollIntoView;
+window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 URL.createObjectURL = vi.fn(() => "blob:mock") as typeof URL.createObjectURL;
 URL.revokeObjectURL = vi.fn() as typeof URL.revokeObjectURL;
 HTMLCanvasElement.prototype.getContext = vi.fn(
