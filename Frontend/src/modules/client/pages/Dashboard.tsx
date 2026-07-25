@@ -2,18 +2,21 @@ import { useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BriefcaseBusiness,
-  Calendar,
-  DollarSign,
+  CalendarDays,
+  FileSignature,
   FileText,
-  Gavel,
   MessageCircle,
-  PenTool,
+  UserRoundSearch,
+  Wallet,
 } from "lucide-react";
 
 import ClientLayout from "../components/ClientLayout";
 import QuickActions from "../../../shared/components/dashboard/QuickActions";
 import StatCard from "../../../shared/components/dashboard/StatCard";
+import {
+  STAT_ACCENT,
+  attentionAccent,
+} from "../../../shared/components/dashboard/accents";
 import UpcomingHearings from "../../../shared/components/dashboard/UpcomingHearings";
 import ClientRecentActivity from "../components/dashboard/ClientRecentActivity";
 import ClientRecentCases from "../components/dashboard/ClientRecentCases";
@@ -117,39 +120,46 @@ export default function Dashboard() {
       label: "Active Cases",
       value: statValue(casesQuery.isLoading, activeCases),
       icon: FileText,
-      accentClassName: "bg-blue-500",
+      accentClassName: STAT_ACCENT.case,
       onClick: () => navigate({ to: "/client-my-cases" }),
     },
     {
       label: "Upcoming Hearings",
       value: statValue(hearingsQuery.isLoading, upcoming.length),
-      icon: Calendar,
-      accentClassName: "bg-purple-500",
+      icon: CalendarDays,
+      accentClassName: STAT_ACCENT.hearing,
       onClick: () => navigate({ to: "/client-hearings" }),
     },
     {
       label: "Pending Signatures",
       value: statValue(signaturesQuery.isLoading, pendingSignatures),
-      icon: PenTool,
-      accentClassName: "bg-yellow-500",
+      icon: FileSignature,
+      // Amber only while something is actually waiting to be signed.
+      accentClassName: attentionAccent(pendingSignatures, STAT_ACCENT.document),
       onClick: () => navigate({ to: "/case-tracking", search: { view: "pending" } }),
     },
     {
       label: "Messages",
       value: statValue(threadsQuery.isLoading, unreadMessages),
       icon: MessageCircle,
-      accentClassName: "bg-green-500",
+      accentClassName: STAT_ACCENT.message,
       onClick: () => navigate({ to: "/client-messages" }),
     },
   ];
 
   const quickActions: QuickActionItem[] = [
-    { label: "My Cases", icon: BriefcaseBusiness, className: "bg-[#01411C] hover:bg-[#024a23]", to: "/client-my-cases" },
-    { label: "Find a Lawyer", icon: Gavel, className: "bg-[#01411C] hover:bg-[#024a23]", to: "/FindLawyer" },
-    { label: "Pending Signatures", icon: PenTool, className: "bg-yellow-600 hover:bg-yellow-700", to: "/case-tracking?view=pending" },
-    { label: "Payments", icon: DollarSign, className: "bg-[#01411C] hover:bg-[#024a23]", to: "/client-payments" },
-    { label: "Messages", icon: MessageCircle, className: "bg-[#01411C] hover:bg-[#024a23]", to: "/client-messages", badge: unreadMessages },
-    { label: "Hearings", icon: Calendar, className: "bg-[#01411C] hover:bg-[#024a23]", to: "/client-hearings" },
+    { label: "My Cases", icon: FileText, accentClassName: STAT_ACCENT.case, to: "/client-my-cases" },
+    { label: "Find a Lawyer", icon: UserRoundSearch, accentClassName: STAT_ACCENT.done, to: "/FindLawyer" },
+    {
+      label: "Pending Signatures",
+      icon: FileSignature,
+      accentClassName: attentionAccent(pendingSignatures, STAT_ACCENT.document),
+      to: "/case-tracking?view=pending",
+      badge: pendingSignatures,
+    },
+    { label: "Payments", icon: Wallet, accentClassName: STAT_ACCENT.money, to: "/client-payments" },
+    { label: "Messages", icon: MessageCircle, accentClassName: STAT_ACCENT.message, to: "/client-messages", badge: unreadMessages },
+    { label: "Hearings", icon: CalendarDays, accentClassName: STAT_ACCENT.hearing, to: "/client-hearings" },
   ];
 
   return (

@@ -7,12 +7,17 @@ import {
   Clock3,
   Eye,
   FileCheck2,
-  FileText,
+  RotateCcw,
   Search,
+  Stamp,
 } from "lucide-react";
 import Card from "../../../shared/components/dashboard/Card";
 import QuickActions from "../../../shared/components/dashboard/QuickActions";
 import StatCard from "../../../shared/components/dashboard/StatCard";
+import {
+  STAT_ACCENT,
+  attentionAccent,
+} from "../../../shared/components/dashboard/accents";
 import type { DashboardStat, QuickActionItem } from "../../../shared/types/dashboard";
 import { getCaseDisplayTitle } from "../../../shared/utils/caseDisplay";
 import RegistrarLayout from "../components/RegistrarLayout";
@@ -108,31 +113,33 @@ export function RegistrarDashboard() {
       label: "Pending Review",
       value: String(submittedCases.length),
       icon: Clock3,
-      accentClassName: "bg-amber-500",
+      // The registrar's whole job is this queue, so it stays amber whenever
+      // there is anything in it.
+      accentClassName: attentionAccent(submittedCases.length, STAT_ACCENT.done),
     },
     {
       label: "Submitted Cases",
       value: String(submittedCases.length),
       icon: FileCheck2,
-      accentClassName: "bg-[#01411C]",
+      accentClassName: STAT_ACCENT.case,
     },
     {
       label: "Processed Today",
       value: String(processedTodayCount),
       icon: CheckCircle2,
-      accentClassName: "bg-emerald-600",
+      accentClassName: STAT_ACCENT.done,
     },
     {
       label: "Hearings This Week",
       value: String(hearingsThisWeekCount),
       icon: CalendarDays,
-      accentClassName: "bg-teal-600",
+      accentClassName: STAT_ACCENT.hearing,
     },
     {
       label: "Returned Cases",
       value: String(returnedCases.length),
-      icon: FileText,
-      accentClassName: "bg-red-600",
+      icon: RotateCcw,
+      accentClassName: STAT_ACCENT.alert,
     },
   ];
 
@@ -140,31 +147,32 @@ export function RegistrarDashboard() {
     {
       label: "View Cases",
       icon: Eye,
-      className: "bg-[#01411C] hover:bg-[#025a27]",
+      accentClassName: STAT_ACCENT.case,
       to: "/view-cases",
     },
     {
       label: "Review Queue",
-      icon: FileText,
-      className: "bg-emerald-700 hover:bg-emerald-800",
+      icon: Clock3,
+      accentClassName: attentionAccent(submittedCases.length, STAT_ACCENT.document),
       to: "/view-cases",
+      badge: submittedCases.length,
     },
     {
       label: "Approved Cases",
-      icon: CheckCircle2,
-      className: "bg-[#01411C] hover:bg-[#025a27]",
+      icon: Stamp,
+      accentClassName: STAT_ACCENT.done,
       to: "/approved-cases",
     },
     {
       label: "Return Cases",
-      icon: FileCheck2,
-      className: "bg-emerald-700 hover:bg-emerald-800",
+      icon: RotateCcw,
+      accentClassName: STAT_ACCENT.alert,
       to: "/returned-cases",
     },
     {
       label: "Manage Hearings",
       icon: CalendarDays,
-      className: "bg-[#01411C] hover:bg-[#025a27]",
+      accentClassName: STAT_ACCENT.hearing,
       to: "/registrar-hearings",
     },
   ];

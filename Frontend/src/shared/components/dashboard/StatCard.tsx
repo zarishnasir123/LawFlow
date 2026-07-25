@@ -1,5 +1,6 @@
 import type { DashboardStat } from "../../types/dashboard";
 import Card from "./Card";
+import { CARD_INTERACTIVE, CARD_SURFACE } from "./cardStyles";
 
 type StatCardProps = DashboardStat;
 
@@ -10,14 +11,15 @@ export default function StatCard({
   accentClassName,
   onClick,
 }: StatCardProps) {
-  const cardClasses = ["flex items-center justify-between", onClick ? "cursor-pointer" : ""]
-    .filter(Boolean)
-    .join(" ");
-
   const content = (
     <>
       <div className="space-y-2">
-        <div className={["inline-flex rounded-xl p-3", accentClassName].join(" ")}>
+        <div
+          className={[
+            "inline-flex rounded-xl p-3 transition-transform duration-200 group-hover:scale-105",
+            accentClassName,
+          ].join(" ")}
+        >
           <Icon className="h-6 w-6 text-white" />
         </div>
         <p className="text-sm text-gray-600">{label}</p>
@@ -32,8 +34,10 @@ export default function StatCard({
         type="button"
         onClick={onClick}
         className={[
-          "rounded-2xl border border-green-100/70 bg-white p-5 shadow-sm",
-          cardClasses,
+          CARD_SURFACE,
+          CARD_INTERACTIVE,
+          "group flex w-full cursor-pointer items-center justify-between p-5 text-left",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01411C] focus-visible:ring-offset-2",
         ].join(" ")}
       >
         {content}
@@ -41,5 +45,5 @@ export default function StatCard({
     );
   }
 
-  return <Card className={cardClasses}>{content}</Card>;
+  return <Card className="group flex items-center justify-between">{content}</Card>;
 }

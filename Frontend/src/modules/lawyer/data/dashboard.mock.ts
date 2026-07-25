@@ -1,12 +1,14 @@
 import {
-  Calendar,
-  DollarSign,
+  BadgeCheck,
+  CalendarDays,
+  FileSignature,
   FileText,
-  FolderOpen,
+  FilePlus2,
   MessageCircle,
+  Receipt,
+  RotateCcw,
   Sparkles,
-  CreditCard,
-  Briefcase,
+  Tag,
   Wallet,
 } from "lucide-react";
 import type {
@@ -16,88 +18,95 @@ import type {
   HearingItem,
   QuickActionItem,
 } from "../../../shared/types/dashboard";
+import { STAT_ACCENT } from "../../../shared/components/dashboard/accents";
 
 export const lawyerDashboardStats: DashboardStat[] = [
-  { label: "Active Cases", value: "8", icon: FileText, accentClassName: "bg-blue-500" },
+  {
+    label: "Active Cases",
+    value: "8",
+    icon: FileText,
+    accentClassName: STAT_ACCENT.case,
+  },
   {
     label: "Pending Submissions",
     value: "2",
-    icon: FolderOpen,
-    accentClassName: "bg-yellow-500",
+    icon: BadgeCheck,
+    // Waiting on the lawyer to submit, so it earns the attention colour.
+    accentClassName: STAT_ACCENT.attention,
   },
   {
     label: "Client Messages",
     value: "5",
     icon: MessageCircle,
-    accentClassName: "bg-green-500",
+    accentClassName: STAT_ACCENT.message,
   },
   {
     label: "Total Earnings",
     value: "Rs. 450K",
-    icon: DollarSign,
-    accentClassName: "bg-purple-500",
+    icon: Wallet,
+    accentClassName: STAT_ACCENT.money,
   },
 ];
 
 export const lawyerDashboardQuickActions: QuickActionItem[] = [
   {
     label: "New Case",
-    icon: FileText,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    icon: FilePlus2,
+    accentClassName: STAT_ACCENT.case,
     to: "/lawyer-new-case",
   },
   {
     label: "My Cases",
-    icon: Briefcase,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    icon: FileText,
+    accentClassName: STAT_ACCENT.case,
     to: "/lawyer-cases",
   },
   {
     label: "Returned Cases",
-    icon: FolderOpen,
-    className: "bg-rose-700 hover:bg-rose-800",
+    icon: RotateCcw,
+    accentClassName: STAT_ACCENT.alert,
     to: "/lawyer-returned-cases",
   },
   {
     label: "AI Assistant",
     icon: Sparkles,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    accentClassName: STAT_ACCENT.done,
     to: "/lawyer-ai-guidance",
   },
   {
     label: "Signatures",
-    icon: FileText,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    icon: FileSignature,
+    accentClassName: STAT_ACCENT.document,
     to: "/lawyer-signatures",
   },
   {
     label: "Messages",
     icon: MessageCircle,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    accentClassName: STAT_ACCENT.message,
     to: "/lawyer-messages",
   },
   {
     label: "Hearings",
-    icon: Calendar,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    icon: CalendarDays,
+    accentClassName: STAT_ACCENT.hearing,
     to: "/lawyer-hearings",
   },
   {
     label: "Service Charges",
-    icon: CreditCard,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    icon: Tag,
+    accentClassName: STAT_ACCENT.money,
     to: "/lawyer-service-charges",
   },
   {
     label: "Case Payments",
-    icon: DollarSign,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    icon: Receipt,
+    accentClassName: STAT_ACCENT.money,
     to: "/lawyer-case-payments",
   },
   {
     label: "Payments Received",
     icon: Wallet,
-    className: "bg-[#01411C] hover:bg-[#024a23]",
+    accentClassName: STAT_ACCENT.money,
     to: "/lawyer-earnings",
   },
 ];

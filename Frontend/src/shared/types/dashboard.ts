@@ -11,7 +11,10 @@ export type DashboardStat = {
 export type QuickActionItem = {
   label: string;
   icon: LucideIcon;
-  className: string;
+  // Background for the icon chip, not the tile itself — see accents.ts. Tiles
+  // share one calm surface so the panel reads as a set rather than a rainbow of
+  // six equally loud buttons.
+  accentClassName: string;
   to: string;
   // Optional count bubble (e.g. unread messages). Rendered only when > 0.
   badge?: number;
