@@ -7,6 +7,7 @@ import {
   getStoredAuthUser,
   setInMemoryAccessToken,
 } from "../../modules/auth/utils/authStorage";
+import { hardRedirect } from "./navigation";
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api";
 
@@ -96,7 +97,7 @@ apiClient.interceptors.response.use(
         typeof window !== "undefined" &&
         !window.location.pathname.startsWith("/login")
       ) {
-        window.location.assign("/login");
+        hardRedirect("/login");
       }
       return Promise.reject(error);
     }
