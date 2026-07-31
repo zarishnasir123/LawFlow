@@ -29,7 +29,7 @@ const CLIENT = {
   firstLoginCompleted: true,
 };
 
-function meHandler(user = CLIENT) {
+function meHandler(user: Record<string, unknown> = CLIENT) {
   server.use(http.get(api("/auth/me"), () => HttpResponse.json({ user })));
 }
 
@@ -115,5 +115,83 @@ describe("ClientEditProfile — buildPatch (only changed fields are sent)", () =
     renderWithProviders(<ClientEditProfile />);
     const cnic = (await screen.findByDisplayValue("34104-1234567-1")) as HTMLInputElement;
     expect(cnic).toBeDisabled();
+  });
+});
+
+// Google sign-up clients arrive with NO CNIC. The Edit Profile page lets them
+// add it exactly once (the counterpart to the locked case above).
+const GOOGLE_CLIENT = {
+  ...CLIENT,
+  id: "g1",
+  email: "google.user@gmail.com",
+  cnic: null,
+  phone: null,
+  authProvider: "google",
+};
+
+const cnicInput = () => document.getElementById("client-cnic") as HTMLInputElement;
+
+describe("ClientEditProfile — Google user adds a CNIC (one-time set)", () => {
+  it("shows an EDITABLE CNIC field when the client has none yet", async () => {
+    meHandler(GOOGLE_CLIENT);
+    renderWithProviders(<ClientEditProfile />);
+    await screen.findByDisplayValue("google.user@gmail.com");
+    expect(cnicInput()).toBeInTheDocument();
+    expect(cnicInput()).toBeEnabled();
+  });
+
+  it("sends a valid Gujranwala CNIC in the profile update", async () => {
+    meHandler(GOOGLE_CLIENT);
+    const captured = capturePatch();
+    const user = userEvent.setup();
+    renderWithProviders(<ClientEditProfile />);
+    await screen.findByDisplayValue("google.user@gmail.com");
+
+    await user.type(cnicInput(), "3410412345671");
+    await user.click(saveBtn());
+
+    await waitFor(() => expect(captured.body).not.toBeNull());
+    expect(captured.body).toEqual({ cnic: "34104-1234567-1" });
+  });
+
+  it("blocks a non-Gujranwala CNIC before any request", async () => {
+    meHandler(GOOGLE_CLIENT);
+    let patchCalled = false;
+    server.use(
+      http.patch(api("/auth/me"), () => {
+        patchCalled = true;
+        return HttpResponse.json({ user: GOOGLE_CLIENT });
+      })
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ClientEditProfile />);
+    await screen.findByDisplayValue("google.user@gmail.com");
+
+    await user.type(cnicInput(), "3520212345671"); // valid format, wrong region
+    await user.click(saveBtn());
+
+    expect(await screen.findByText(/only to Gujranwala residents/i)).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 150));
+    expect(patchCalled).toBe(false);
+  });
+
+  it("blocks an incomplete CNIC before any request", async () => {
+    meHandler(GOOGLE_CLIENT);
+    let patchCalled = false;
+    server.use(
+      http.patch(api("/auth/me"), () => {
+        patchCalled = true;
+        return HttpResponse.json({ user: GOOGLE_CLIENT });
+      })
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ClientEditProfile />);
+    await screen.findByDisplayValue("google.user@gmail.com");
+
+    await user.type(cnicInput(), "34104"); // only 5 digits
+    await user.click(saveBtn());
+
+    expect(await screen.findByText(/full CNIC in the format/i)).toBeInTheDocument();
+    expect(patchCalled).toBe(false);
   });
 });
