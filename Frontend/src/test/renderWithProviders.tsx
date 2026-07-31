@@ -52,8 +52,15 @@ export function renderRoute(
   Component: ComponentType,
   {
     path,
+    params = {},
     search = {},
-  }: { path: string; search?: Record<string, string | number | boolean> }
+  }: {
+    path: string;
+    // Values for `$param` segments in the path, e.g. { caseId: "case-1" } for
+    // a route "/schedule-hearing/$caseId" (so useParams({ from }) resolves).
+    params?: Record<string, string | number>;
+    search?: Record<string, string | number | boolean>;
+  }
 ) {
   const queryClient = makeQueryClient();
 
@@ -67,6 +74,13 @@ export function renderRoute(
   });
   const routeTree = rootRoute.addChildren([pageRoute]);
 
+  // Substitute real values into the path's `$param` segments for the URL the
+  // memory history starts at; the route stays registered with the pattern.
+  let concretePath = path;
+  for (const [key, value] of Object.entries(params)) {
+    concretePath = concretePath.replace(`$${key}`, encodeURIComponent(String(value)));
+  }
+
   const query = new URLSearchParams(
     Object.entries(search).map(([k, v]) => [k, String(v)])
   ).toString();
@@ -74,7 +88,7 @@ export function renderRoute(
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({
-      initialEntries: [query ? `${path}?${query}` : path],
+      initialEntries: [query ? `${concretePath}?${query}` : concretePath],
     }),
   });
 

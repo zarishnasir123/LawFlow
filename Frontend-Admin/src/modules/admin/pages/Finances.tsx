@@ -51,7 +51,9 @@ function StatCard({
 
 // Admin-editable platform commission rate. Lives on the Finances page since
 // it directly shapes the "platform fees" the page reports.
-function CommissionRateCard() {
+// Exported so the commission-rate rules can be tested in isolation without
+// mounting the whole Finances page (which also loads the money overview).
+export function CommissionRateCard() {
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ["admin", "commission-rate"],
