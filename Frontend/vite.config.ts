@@ -6,6 +6,9 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // host:true exposes the dev server on the local network (so a phone on the
+  // same Wi-Fi can open http://<your-pc-ip>:5173). Default is localhost-only.
+  server: { host: true, port: 5173 },
   test: {
     environment: 'jsdom',
     globals: true,
