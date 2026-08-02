@@ -6,9 +6,11 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // host:true exposes the dev server on the local network (so a phone on the
-  // same Wi-Fi can open http://<your-pc-ip>:5173). Default is localhost-only.
-  server: { host: true, port: 5173 },
+  // Localhost-only on purpose: auth cookies are SameSite=lax, so the page and
+  // the API must share one origin family. Opening the app on a LAN IP while
+  // VITE_API_URL points elsewhere makes every credentialed request cross-site,
+  // which silently breaks the OAuth state cookie and the refresh-token cookie.
+  server: { port: 5173 },
   test: {
     environment: 'jsdom',
     globals: true,
